@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comments - ExcelR Blog</title>
+
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(120,119,198,.3), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(118,75,162,.3), transparent 50%);
+    z-index: 0;
+}
+
+.navbar {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 20px rgba(0,0,0,.1);
+}
+
+.navbar-brand {
+    font-size: 1.8rem;
+    color: #667eea;
+}
+
+.nav-link {
+    color: #333;
+    font-weight: 500;
+    margin: 0 10px;
+}
+
+.main-container {
+    flex: 1;
+    padding: 40px 20px;
+    z-index: 1;
+}
+
+.page-header {
+    text-align: center;
+    color: white;
+    margin-bottom: 40px;
+}
+
+.comments-card {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.comment-item {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-left: 4px solid #667eea;
+    transition: .3s;
+}
+
+.comment-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,.1);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.comment-email {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.comment-date {
+    font-size: .9rem;
+    color: #888;
+}
+
+.btn-delete {
+    background: #dc3545;
+    color: #fff;
+    padding: 6px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.btn-delete:hover {
+    background: #c82333;
+    color: #fff;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px;
+    color: #777;
+}
+
+.footer {
+    background: rgba(0,0,0,.3);
+    color: white;
+    text-align: center;
+    padding: 20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-blog"></i> ExcelR Blog
+        </a>
+        <div class="navbar-nav ml-auto">
+            <a class="nav-link" th:href="@{/posts}">Posts</a>
+            <a class="nav-link" th:href="@{/posts/new}">New Post</a>
+            <a class="nav-link" style="color:#667eea;">Comments</a>
+            <a class="nav-link" th:href="@{/logout}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Main -->
+<div class="container main-container">
+
+    <div class="page-header">
+        <h2><i class="fas fa-comments"></i> All Comments</h2>
+        <p>Manage and review all comments</p>
+    </div>
+
+    <div class="comments-card">
+
+        <div th:if="${#lists.isEmpty(comments)}" class="empty-state">
+            <i class="fas fa-comment-slash fa-3x"></i>
+            <h4>No Comments Available</h4>
+        </div>
+
+        <div th:each="comment : ${comments}" class="comment-item">
+            <div class="comment-header">
+                <div class="comment-email">
+                    <i class="fas fa-envelope"></i>
+                    <span th:text="${comment.email}"></span>
+                </div>
+                <div class="comment-date">
+                    <i class="far fa-calendar-alt"></i>
+                    <span th:text="${#temporals.format(comment.createdOn,'dd MMM yyyy')}"></span>
+                </div>
+            </div>
+
+            <div class="comment-content" th:text="${comment.content}"></div>
+
+            <div class="text-right mt-2">
+                <a th:href="@{/comments/delete/{id}(id=${comment.id})}"
+                   class="btn-delete"
+                   onclick="return confirm('Delete this comment?')">
+                    <i class="fas fa-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+    <p>© 2023 rajeshmamilla. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${post.title}">ExcelR Blog</title>
+
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* Base */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: #111;
+        }
+
+        .navbar-brand,
+        .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Main container */
+        .main-container {
+            padding: 30px 15px;
+        }
+
+        /* Post card */
+        .post-card {
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 6px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.08);
+        }
+
+        .post-title {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+
+        .post-meta {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .post-content {
+            color: #333;
+            line-height: 1.7;
+        }
+
+        /* Save section */
+        .save-btn,
+        .unsave-btn {
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Comments */
+        .comments-section {
+            margin-top: 40px;
+            border-top: 1px solid #ddd;
+            padding-top: 25px;
+        }
+
+        .comment-card {
+            margin-bottom: 20px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .comment-content {
+            margin-left: 5px;
+        }
+
+        /* Comment form */
+        .comment-form-card {
+            background: #fdfdfd;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.05);
+            margin-top: 25px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .submit-btn {
+            margin-top: 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .no-comment-message {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #111;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .footer a {
+            color: #00f;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-blog"></i> ExcelR Blog
+        </a>
+        <div class="navbar-nav ml-auto">
+            <a class="nav-link" th:href="@{/}">Home</a>
+            <a class="nav-link" th:href="@{/register}">Register</a>
+            <a class="nav-link" th:href="@{/login}">Login</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Main -->
+<div class="container main-container">
+    <div class="post-card">
+
+        <h1 class="post-title" th:text="${post.title}">Post Title</h1>
+
+        <div class="post-meta">
+            <i class="far fa-calendar-alt"></i>
+            <span th:text="${#temporals.format(post.createdOn,'dd MMM yyyy')}">Date</span>
+        </div>
+
+        <div class="post-content" th:utext="${post.content}">
+            Post Content
+        </div>
+
+        <!-- Save Post -->
+        <div th:if="${user != null}" class="mt-4 text-center">
+            <form th:action="@{/save/{id}(id=${post.id})}" method="post"
+                  th:if="${!isSaved}" style="display:inline;">
+                <button type="submit" class="save-btn btn btn-success">
+                    <i class="far fa-bookmark"></i> Save for Later
+                </button>
+            </form>
+
+            <form th:action="@{/unsave/{id}(id=${post.id})}" method="post"
+                  th:if="${isSaved}" style="display:inline;">
+                <button type="submit" class="unsave-btn btn btn-secondary">
+                    <i class="fas fa-bookmark"></i> Remove Saved
+                </button>
+            </form>
+        </div>
+
+        <!-- Comments -->
+        <div class="comments-section">
+            <h4><i class="fas fa-comments"></i> Comments</h4>
+
+            <div th:if="${#lists.isEmpty(comments)}" class="no-comment-message">
+                No comments yet.
+            </div>
+
+            <div th:each="comment : ${comments}" class="comment-card">
+                <div class="comment-author" th:text="${comment.name}">User</div>
+                <div class="comment-content" th:text="${comment.content}">Comment</div>
+            </div>
+
+            <!-- Add comment -->
+            <div th:if="${user != null and user.id != post.user.id}" class="comment-form-card">
+                <h5>Add a Comment</h5>
+                <form th:action="@{/comment/{postId}(postId=${post.id})}"
+                      th:object="${commentObj}" method="post">
+
+                    <label>Name</label>
+                    <input type="text" th:field="*{name}" required />
+
+                    <label>Email</label>
+                    <input type="email" th:field="*{email}" required />
+
+                    <label>Comment</label>
+                    <textarea th:field="*{content}" rows="4" required></textarea>
+
+                    <button type="submit" class="submit-btn">Submit</button>
+                </form>
+            </div>
+
+            <div th:if="${user != null and user.id == post.user.id}" class="no-comment-message">
+                You cannot comment on your own post.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        Copyright © 2023
+        <a href="#">rajeshmamilla</a>. All rights reserved.
+    </div>
+</footer>
+
+</body>
+</html>
